@@ -1,11 +1,13 @@
 Summary:   Color management tools for GNOME
 Name:      gnome-color-manager
 Version:   3.8.2
-Release:   3%{?dist}
+Release:   6%{?dist}
 License:   GPLv2+
 Group:     Applications/System
 URL:       http://projects.gnome.org/gnome-color-manager/
 Source0:   http://download.gnome.org/sources/gnome-color-manager/3.8/%{name}-%{version}.tar.xz
+
+Patch0: translations.patch
 
 Requires:  color-filesystem >= 1-7
 Requires:  gnome-icon-theme
@@ -55,6 +57,7 @@ and generate color profiles in the GNOME desktop.
 
 %prep
 %setup -q
+%patch0 -p2
 
 %build
 %configure --disable-scrollkeeper --disable-schemas-install --disable-clutter
@@ -109,6 +112,16 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &> /dev/null || :
 %{_datadir}/applications/gcm-*.desktop
 
 %changelog
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 3.8.2-6
+- Mass rebuild 2014-01-24
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 3.8.2-5
+- Mass rebuild 2013-12-27
+
+* Thu Dec 12 2013 Matthias Clasen <mclasen@redhat.com> - 3.8.2-4
+- Update translations
+- Resolves: #1030338
+
 * Thu Oct 31 2013 Richard Hughes <rhughes@redhat.com> - 3.8.2-3
 - Do not build the clutter support to allow us to drop two deps
   now unsuitable for RHEL.
