@@ -1,16 +1,11 @@
-Summary:   Color management tools for GNOME
 Name:      gnome-color-manager
-Version:   3.14.2
+Version:   3.22.2
 Release:   1%{?dist}
+Summary:   Color management tools for GNOME
+
 License:   GPLv2+
-Group:     Applications/System
 URL:       http://mail.gnome.org/mailman/listinfo/gnome-color-manager-list
-Source0:   http://download.gnome.org/sources/gnome-color-manager/3.14/%{name}-%{version}.tar.xz
-
-# translation updates
-Patch0: gnome-color-manager-translations-3.14.patch
-
-Requires:  shared-mime-info
+Source0:   http://download.gnome.org/sources/gnome-color-manager/3.22/%{name}-%{version}.tar.xz
 
 BuildRequires: gtk3-devel >= 3.0.0
 BuildRequires: desktop-file-utils
@@ -28,6 +23,14 @@ BuildRequires: colord-gtk-devel >= 0.1.22
 BuildRequires: itstool
 BuildRequires: vte291-devel
 
+Requires: shared-mime-info
+
+# Not actually a hard requirement; it just sucks to have to install the
+# package using PackageKit before the user can calibrate
+%if 0%{?rhel} == 0
+Requires: argyllcms
+%endif
+
 # obsolete sub-package
 Obsoletes: gnome-color-manager-devel <= 3.1.1
 Provides: gnome-color-manager-devel
@@ -38,14 +41,13 @@ and generate color profiles in the GNOME desktop.
 
 %prep
 %setup -q
-%patch0 -p1
 
 %build
 %configure
 make %{?_smp_mflags}
 
 %install
-make install DESTDIR=$RPM_BUILD_ROOT
+%make_install
 
 %find_lang %name --with-gnome
 
@@ -66,11 +68,13 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor &> /dev/null || :
 glib-compile-schemas %{_datadir}/glib-2.0/schemas &> /dev/null || :
 
 %files -f %{name}.lang
-%defattr(-,root,root,-)
-%doc AUTHORS COPYING NEWS README
+%license COPYING
+%doc AUTHORS NEWS README
 %{_bindir}/gcm-*
 %{_libexecdir}/gcm-*
-%{_datadir}/appdata/*.appdata.xml
+%{_datadir}/appdata/org.gnome.ColorProfileViewer.appdata.xml
+%{_datadir}/applications/gcm-*.desktop
+%{_datadir}/applications/org.gnome.ColorProfileViewer.desktop
 %dir %{_datadir}/gnome-color-manager
 %dir %{_datadir}/gnome-color-manager/targets
 %dir %{_datadir}/gnome-color-manager/icons
@@ -83,12 +87,29 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &> /dev/null || :
 %{_datadir}/man/man1/*.1.gz
 %{_datadir}/icons/hicolor/*/*/*.png
 %{_datadir}/icons/hicolor/scalable/*/*.svg*
-%{_datadir}/applications/gcm-*.desktop
 
 %changelog
+* Wed Nov 23 2016 Kalev Lember <klember@redhat.com> - 3.22.2-1
+- Update to 3.22.2
+- Resolves: #1386882
+
+* Fri May 22 2015 Matthias Clasen <mclasen@redhat.com> - 3.14.2-2
+- Fix changelog
+Related: #1174571
+
 * Mon Mar 23 2015 Richard Hughes <rhughes@redhat.com> - 3.14.2-1
 - Update to 3.14.2
 - Resolves: #1174571
+
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 3.8.2-6
+- Mass rebuild 2014-01-24
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 3.8.2-5
+- Mass rebuild 2013-12-27
+
+* Thu Dec 12 2013 Matthias Clasen <mclasen@redhat.com> - 3.8.2-4
+- Update translations
+- Resolves: #1030338
 
 * Thu Oct 31 2013 Richard Hughes <rhughes@redhat.com> - 3.8.2-3
 - Do not build the clutter support to allow us to drop two deps
