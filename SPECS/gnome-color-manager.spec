@@ -1,11 +1,13 @@
 Name:      gnome-color-manager
 Version:   3.28.0
-Release:   1%{?dist}
+Release:   3%{?dist}
 Summary:   Color management tools for GNOME
 
 License:   GPLv2+
 URL:       http://mail.gnome.org/mailman/listinfo/gnome-color-manager-list
 Source0:   http://download.gnome.org/sources/gnome-color-manager/3.28/%{name}-%{version}.tar.xz
+
+Patch0:    gnome-color-manager-exiv2-027.patch
 
 BuildRequires: gtk3-devel >= 3.0.0
 BuildRequires: desktop-file-utils
@@ -42,6 +44,8 @@ and generate color profiles in the GNOME desktop.
 %prep
 %setup -q
 
+%patch0 -p1 -b .exiv2-027
+
 %build
 %meson
 %meson_build
@@ -73,6 +77,14 @@ and generate color profiles in the GNOME desktop.
 %{_mandir}/man1/*.1*
 
 %changelog
+* Tue Oct 29 2019 Tomas Pelka <tpelka@redhat.com> - 3.28.0-3
+- Rebuild again to correctly trigger side-tag gating (exiv2)
+  Resolves: bz#1757445
+
+* Tue Oct 15 2019 Jan Grulich <jgrulich@redhat.com> - 3.28.0-2
+- Rebuild (exiv2)
+  Resolves: bz#1757445
+
 * Mon Mar 12 2018 Kalev Lember <klember@redhat.com> - 3.28.0-1
 - Update to 3.28.0
 
